@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14532d">
+<title>Faturat e Materialeve - Emanuel</title>
+<style>
+:root{font-family:Arial,sans-serif;color:#17212b;background:#f3f6f4}
+*{box-sizing:border-box} body{margin:0;padding:12px;max-width:850px;margin-inline:auto}
+header{background:#14532d;color:#fff;border-radius:16px;padding:18px;margin-bottom:12px}
+header h1{font-size:23px;margin:0 0 6px}header p{margin:3px 0;color:#e0eee4;font-size:14px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+nav button{flex:1;min-width:105px}
+button{border:0;border-radius:9px;padding:11px 13px;font-weight:700;font-size:14px;cursor:pointer}
+.tab{background:#e3ece6;color:#14532d}.tab.active,.primary{background:#166534;color:#fff}
+.card{background:#fff;border-radius:14px;padding:15px;margin:12px 0;box-shadow:0 2px 10px #0000000b}
+h2{font-size:18px;margin:0 0 13px}
+label{display:block;font-size:13px;font-weight:700;margin:10px 0 5px}
+input,select{width:100%;padding:11px;border:1px solid #cbd5ce;border-radius:9px;font-size:16px;background:white}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:8px}
+.full{width:100%;margin-top:12px}
+.secondary{background:#e8f1eb;color:#14532d}.danger{background:#fee2e2;color:#991b1b}
+.small{font-size:12px;padding:8px 10px}
+.total{font-size:26px;font-weight:800;color:#14532d}
+.muted{font-size:13px;color:#64748b}
+.private{background:#f8fafc;border:1px dashed #cbd5e1;padding:10px;border-radius:9px;margin-top:10px}
+.tag{font-size:11px;color:#475569;background:#eef2f7;padding:3px 7px;border-radius:20px}
+input[type=number]{min-width:0}
+.line{border-top:1px solid #e5e7eb;padding:11px 0}
+.line:first-child{border-top:0}
+.flex{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.line-name{font-weight:700;overflow-wrap:anywhere}
+.line-total{font-weight:800;white-space:nowrap}
+.pill{font-size:12px;font-weight:700;border-radius:30px;padding:5px 9px;display:inline-block}
+.paid{background:#dcfce7;color:#166534}.unpaid{background:#fef3c7;color:#92400e}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.actions button{font-size:12px;padding:8px 10px}
+.hidden{display:none!important}.empty{text-align:center;padding:20px;color:#64748b}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.summary .card{margin:0}.summary .total{font-size:21px}
+hr{border:0;border-top:1px solid #e5e7eb;margin:12px 0}
+@media(max-width:480px){.grid3{grid-template-columns:1fr 1fr}.grid3 input:first-child{grid-column:1/-1}.summary{grid-template-columns:1fr 1fr}}
+@media print{
+ body{background:#fff;padding:0;max-width:none}
+ header,nav,.no-print,#dashboard,#invoiceList,#backupCard{display:none!important}
+ #editor{display:block!important;box-shadow:none;margin:0;padding:0}
+ #editor .no-print{display:none!important}
+ .card{box-shadow:none;border:0}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>Faturat e Materialeve</h1>
+<p><strong>Emanuel Ruçi</strong></p>
+<p>Tel: 0694877625</p>
+<p>Regjistrim dhe llogaritje e faturave të materialeve</p>
+</header>
+
+<nav class="no-print">
+<button class="tab active" data-tab="editor">Faturë e re</button>
+<button class="tab" data-tab="invoiceList">Faturat e ruajtura</button>
+<button class="tab" data-tab="dashboard">Bilanci total</button>
+</nav>
+
+<section id="editor">
+<div class="card">
+<h2 id="editorTitle">Krijo faturë të re</h2>
+<div class="grid2">
+<div><label>Emri i klientit</label><input id="client" placeholder="Emri i klientit"></div>
+<div><label>Data</label><input id="date" type="date"></div>
+</div>
+<label>Statusi i pagesës</label>
+<select id="status"><option value="unpaid">E papaguar</option><option value="paid">E paguar</option></select>
+<hr>
+<h2>Shto material</h2>
+<label>Kërko / zgjidh material të ruajtur</label><input id="materialSearch" list="materialOptions" placeholder="Shkruaj emrin e materialit...">
+<datalist id="materialOptions"></datalist>
+<label>Emri i materialit</label><input id="material" placeholder="p.sh. Kabëll 3x2.5">
+<div class="grid3">
+<div><label>Çmimi i blerjes (lekë)</label><input id="cost" type="text" inputmode="decimal" placeholder="0"></div>
+<div><label>Fitimi (%)</label><input id="markup" type="text" inputmode="decimal" placeholder="0"></div>
+<div><label>Çmimi i shitjes (lekë)</label><input id="price" type="text" inputmode="decimal" placeholder="0"></div>
+<div><label>Sasia</label><input id="qty" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></div>
+<div><label>Njësia</label><input id="unit" placeholder="copë / metër"></div>
+</div>
+<div class="muted" id="priceHint">Çmimi i shitjes llogaritet automatikisht nga blerja + fitimi.</div>
+<div class="grid2 no-print"><button class="secondary" id="saveMaterial">Ruaj në katalog</button><button class="primary" id="addLine">Shto materialin në faturë</button></div>
+<div style="margin-top:16px"><h2>Materialet në faturë</h2><div id="lines"><div class="empty">Nuk ke shtuar materiale.</div></div></div>
+<hr>
+<div class="flex"><strong>Totali i faturës</strong><div class="total" id="invoiceTotal">0 lekë</div></div>
+<div class="grid2 no-print">
+<button class="primary" id="saveInvoice">Ruaj faturën</button>
+<button class="secondary" id="printInvoice">Printo / Ruaj PDF</button>
+<button class="primary full no-print" id="shareCurrentPdf">Dërgo faturën PDF në WhatsApp</button>
+</div>
+<button class="secondary full no-print hidden" id="cancelEdit">Anulo ndryshimet</button>
+</div>
+</section>
+
+<section id="invoiceList" class="hidden">
+<div class="card">
+<h2>Faturat e ruajtura</h2>
+<input id="search" placeholder="Kërko sipas klientit...">
+<div id="savedList"><div class="empty">Nuk ka fatura të ruajtura.</div></div>
+</div>
+</section>
+
+<section id="dashboard" class="hidden">
+<div class="summary">
+<div class="card"><div class="muted">BILANCI TOTAL</div><div class="total" id="allTotal">0 lekë</div></div>
+<div class="card"><div class="muted">TË PAGUARA</div><div class="total" id="paidTotal">0 lekë</div></div>
+<div class="card"><div class="muted">TË PAPAGUARA</div><div class="total" id="unpaidTotal">0 lekë</div></div>
+<div class="card"><div class="muted">NR. FATURAVE</div><div class="total" id="invoiceCount">0</div></div>
+</div>
+<div class="card"><h2>Bilanci sipas klientëve</h2><div id="clientTotals"><div class="empty">Nuk ka të dhëna.</div></div></div>
+<div class="card"><h2>Raporti i fitimit (privat)</h2><div class="muted">Këto shifra nuk shfaqen në faturën e klientit.</div><div class="summary"><div><div class="muted">Kosto blerjeje</div><strong id="costTotal">0 lekë</strong></div><div><div class="muted">Fitimi</div><strong id="profitTotal">0 lekë</strong></div></div></div>
+<div class="card"><h2>Raporti mujor</h2><div id="monthlyReport"><div class="empty">Nuk ka të dhëna.</div></div></div>
+<div class="card"><h2>Stoku i materialeve</h2><div id="stockList"><div class="empty">Nuk ka materiale në katalog.</div></div></div>
+</section>
+
+<section id="backupCard" class="card no-print">
+<h2>Kopje rezervë</h2>
+<div class="muted">Ruaj një kopje të faturave në telefon që të mos humbasin nëse pastrohen të dhënat e Chrome.</div>
+<div class="grid2" style="margin-top:10px">
+<button class="secondary" id="backup">Shkarko kopjen</button>
+<button class="secondary" id="restore">Ngarko kopjen</button>
+<input id="backupFile" type="file" accept=".json,application/json" hidden>
+</div>
+</section>
+
+<script>
+const KEY='emanuel_material_invoices_v1', CATALOG_KEY='emanuel_material_catalog_v1';
+let invoices=[], catalog=[], draftLines=[], editingId=null;
+const $=id=>document.getElementById(id);
+const num=v=>{if(v===null||v===undefined||String(v).trim()==='')return 0;let s=String(v).trim().replace(/\s/g,'');if(s.includes(',')&&s.includes('.'))s=s.replace(/\./g,'').replace(',','.');else if(s.includes(','))s=s.replace(',','.');else if(/\.\d{3}$/.test(s))s=s.replace(/\./g,'');const n=Number(s);return Number.isFinite(n)?n:0};
+const money=n=>new Intl.NumberFormat('sq-AL',{maximumFractionDigits:2}).format(Number(n)||0)+' lekë';
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function sum(lines){return (lines||[]).reduce((s,l)=>s+(Number(l.price)||0)*(Number(l.qty)||0),0)}
+function persist(){localStorage.setItem(KEY,JSON.stringify(invoices));renderAll()}
+function persistCatalog(){localStorage.setItem(CATALOG_KEY,JSON.stringify(catalog));renderCatalog();renderDashboard()}
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||'[]');invoices=Array.isArray(x)?x:[]}catch(e){invoices=[]}try{const c=JSON.parse(localStorage.getItem(CATALOG_KEY)||'[]');catalog=Array.isArray(c)?c:[]}catch(e){catalog=[]}$('date').value=today();renderCatalog();renderAll();renderLines()}
+function switchTab(id){['editor','invoiceList','dashboard'].forEach(x=>$(x).classList.toggle('hidden',x!==id));document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='invoiceList')renderSaved();if(id==='dashboard')renderDashboard()}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+function renderLines(){
+ const el=$('lines');
+ if(!draftLines.length){el.innerHTML='<div class="empty">Nuk ke shtuar materiale.</div>';$('invoiceTotal').textContent=money(0);return}
+ el.innerHTML=draftLines.map((l,i)=>`<div class="line"><div class="flex"><div><div class="line-name">${esc(l.name)}</div><div class="muted">${money(l.price)} × ${l.qty}${l.unit?' '+esc(l.unit):''}</div></div><div class="line-total">${money(l.price*l.qty)}</div></div><div class="actions no-print"><button class="secondary" data-line-edit="${i}">Ndrysho</button><button class="danger" data-line-del="${i}">Hiq</button></div></div>`).join('');
+ $('invoiceTotal').textContent=money(sum(draftLines));
+}
+function calcSale(){const rawCost=$('cost').value.trim(),rawMarkup=$('markup').value.trim();if(rawCost!==''&&rawMarkup!==''){const c=num(rawCost),m=num(rawMarkup);$('price').value=(c*(1+m/100)).toFixed(2)}}
+['input','change','keyup'].forEach(ev=>{$('cost').addEventListener(ev,calcSale);$('markup').addEventListener(ev,calcSale)});
+$('materialSearch').addEventListener('input',()=>{const m=catalog.find(x=>x.name.toLocaleLowerCase('sq')===$('materialSearch').value.trim().toLocaleLowerCase('sq'));if(m){$('material').value=m.name;$('cost').value=m.cost??'';$('markup').value=m.markup??'';$('price').value=m.price??'';$('unit').value=m.unit||''}});
+function renderCatalog(){$('materialOptions').innerHTML=catalog.map(x=>`<option value="${esc(x.name)}"></option>`).join('');$('stockList').innerHTML=catalog.length?catalog.map(x=>`<div class="line flex"><div><strong>${esc(x.name)}</strong><div class="muted">Blerje: ${money(x.cost||0)} · Shitje: ${money(x.price||0)} · Fitim: ${Number(x.markup||0)}%</div></div><div><strong>${Number(x.stock||0)} ${esc(x.unit||'')}</strong><div class="actions"><button class="secondary small" data-stock="${esc(x.name)}">Ndrysho stokun</button><button class="danger small" data-catalog-del="${esc(x.name)}">Fshi</button></div></div></div>`).join(''):'<div class="empty">Nuk ka materiale në katalog.</div>'}
+$('saveMaterial').addEventListener('click',()=>{const name=$('material').value.trim();if(!name){alert('Shkruaj emrin e materialit.');return}const item={name,cost:num($('cost').value),markup:num($('markup').value),price:num($('price').value),unit:$('unit').value.trim(),stock:catalog.find(x=>x.name.toLowerCase()===name.toLowerCase())?.stock||0};const i=catalog.findIndex(x=>x.name.toLowerCase()===name.toLowerCase());if(i>=0)catalog[i]=item;else catalog.push(item);persistCatalog();alert('Materiali u ruajt në katalog.')});
+$('stockList').addEventListener('click',e=>{const n=e.target.closest('[data-stock]')?.dataset.stock,d=e.target.closest('[data-catalog-del]')?.dataset.catalogDel;if(n){const x=catalog.find(a=>a.name===n);const v=prompt('Vendos sasinë aktuale në stok:',String(x.stock||0));if(v!==null&&v.trim()!==''&&Number(v)>=0){x.stock=Number(v);persistCatalog()}}if(d&&confirm('Ta fshij materialin nga katalogu?')){catalog=catalog.filter(x=>x.name!==d);persistCatalog()}});
+$('addLine').addEventListener('click',()=>{
+ const name=$('material').value.trim(),p=$('price').value,q=$('qty').value;
+ if(!name){alert('Shkruaj emrin e materialit.');return}
+ if(p===''||num(p)<0){alert('Vendos çmimin.');return}
+ if(q===''||num(q)<=0){alert('Vendos sasinë.');return}
+ const c=$('cost').value===''?null:num($('cost').value),m=$('markup').value===''?null:num($('markup').value);draftLines.push({name,price:num(p),cost:c,markup:m,qty:num(q),unit:$('unit').value.trim()});
+ $('material').value='';$('materialSearch').value='';$('cost').value='';$('markup').value='';$('price').value='';$('qty').value='';$('unit').value='';renderLines();
+});
+$('lines').addEventListener('click',e=>{
+ const ei=e.target.closest('[data-line-edit]')?.dataset.lineEdit,di=e.target.closest('[data-line-del]')?.dataset.lineDel;
+ if(di!==undefined){draftLines.splice(Number(di),1);renderLines()}
+ if(ei!==undefined){const i=Number(ei),l=draftLines[i];$('material').value=l.name;$('price').value=l.price;$('cost').value=l.cost??'';$('markup').value=l.markup??'';$('qty').value=l.qty;$('unit').value=l.unit||'';draftLines.splice(i,1);renderLines()}
+});
+function clearForm(){editingId=null;draftLines=[];$('client').value='';$('date').value=today();$('status').value='unpaid';$('materialSearch').value='';$('cost').value='';$('markup').value='';$('editorTitle').textContent='Krijo faturë të re';$('saveInvoice').textContent='Ruaj faturën';$('cancelEdit').classList.add('hidden');renderLines()}
+$('cancelEdit').addEventListener('click',clearForm);
+$('saveInvoice').addEventListener('click',()=>{
+ const client=$('client').value.trim();
+ if(!client){alert('Shkruaj emrin e klientit.');return}
+ if(!draftLines.length){alert('Shto të paktën një material.');return}
+ const data={client,date:$('date').value||today(),status:$('status').value,lines:draftLines.map(x=>({...x})),total:sum(draftLines)};
+ if(editingId){invoices=invoices.map(x=>x.id===editingId?{...x,...data}:x)}else{invoices.unshift({id:String(Date.now())+Math.random().toString(16).slice(2),...data})}
+ persist();clearForm();switchTab('invoiceList');
+});
+function renderSaved(){
+ const q=$('search').value.trim().toLocaleLowerCase('sq');
+ const arr=invoices.filter(x=>(x.client||'').toLocaleLowerCase('sq').includes(q));
+ $('savedList').innerHTML=arr.length?arr.map(x=>`<div class="line"><div class="flex"><div><div class="line-name">${esc(x.client)}</div><div class="muted">${esc(x.date||'')} · ${(x.lines||[]).length} materiale</div></div><div style="text-align:right"><div class="line-total">${money(x.total??sum(x.lines))}</div><span class="pill ${x.status==='paid'?'paid':'unpaid'}">${x.status==='paid'?'E paguar':'E papaguar'}</span></div></div><div class="actions"><button class="secondary" data-open="${x.id}">Hap / Ndrysho</button><button class="secondary" data-toggle="${x.id}">Ndrysho pagesën</button><button class="secondary" data-print="${x.id}">Printo</button><button class="secondary" data-share="${x.id}">Dërgo PDF WhatsApp</button><button class="danger" data-delete="${x.id}">Fshi</button></div></div>`).join(''):'<div class="empty">Nuk ka fatura të ruajtura.</div>';
+}
+$('search').addEventListener('input',renderSaved);
+$('savedList').addEventListener('click',e=>{
+ const id=e.target.closest('[data-open]')?.dataset.open,tog=e.target.closest('[data-toggle]')?.dataset.toggle,del=e.target.closest('[data-delete]')?.dataset.delete,pr=e.target.closest('[data-print]')?.dataset.print,sh=e.target.closest('[data-share]')?.dataset.share;
+ if(id){const x=invoices.find(a=>a.id===id);if(!x)return;editingId=id;$('client').value=x.client;$('date').value=x.date||today();$('status').value=x.status||'unpaid';draftLines=(x.lines||[]).map(a=>({...a}));$('editorTitle').textContent='Ndrysho faturën';$('saveInvoice').textContent='Ruaj ndryshimet';$('cancelEdit').classList.remove('hidden');renderLines();switchTab('editor')}
+ if(tog){invoices=invoices.map(x=>x.id===tog?{...x,status:x.status==='paid'?'unpaid':'paid'}:x);persist();renderSaved()}
+ if(del){const x=invoices.find(a=>a.id===del);if(x&&confirm('Ta fshij faturën e '+x.client+'?')){invoices=invoices.filter(a=>a.id!==del);persist();renderSaved()}}
+ if(pr){const x=invoices.find(a=>a.id===pr);if(x)printOne(x)}
+ if(sh){const x=invoices.find(a=>a.id===sh);if(x)sendInvoicePdf(x)}
+});
+function renderDashboard(){
+ const all=invoices.reduce((s,x)=>s+Number(x.total??sum(x.lines)),0),paid=invoices.filter(x=>x.status==='paid').reduce((s,x)=>s+Number(x.total??sum(x.lines)),0);
+ $('allTotal').textContent=money(all);$('paidTotal').textContent=money(paid);$('unpaidTotal').textContent=money(all-paid);$('invoiceCount').textContent=invoices.length;
+ const map={};invoices.forEach(x=>{map[x.client]=(map[x.client]||0)+Number(x.total??sum(x.lines))});
+ const entries=Object.entries(map).sort((a,b)=>a[0].localeCompare(b[0],'sq'));
+ $('clientTotals').innerHTML=entries.length?entries.map(([n,v])=>`<div class="line"><div class="flex"><strong>${esc(n)}</strong><strong>${money(v)}</strong></div><div class="actions"><button class="secondary small" data-client-history="${esc(n)}">Historiku</button></div></div>`).join(''):'<div class="empty">Nuk ka të dhëna.</div>';
+ const known=invoices.flatMap(x=>x.lines||[]).filter(l=>l.cost!==null&&l.cost!==undefined);const cost=known.reduce((s,l)=>s+Number(l.cost)*Number(l.qty),0),profit=known.reduce((s,l)=>s+(Number(l.price)-Number(l.cost))*Number(l.qty),0);$('costTotal').textContent=money(cost);$('profitTotal').textContent=money(profit);
+ const months={};invoices.forEach(x=>{const k=(x.date||'').slice(0,7)||'Pa datë';months[k]=(months[k]||0)+Number(x.total??sum(x.lines))});$('monthlyReport').innerHTML=Object.keys(months).sort().reverse().map(k=>`<div class="line flex"><strong>${esc(k)}</strong><strong>${money(months[k])}</strong></div>`).join('')||'<div class="empty">Nuk ka të dhëna.</div>';
+}
+function renderAll(){renderSaved();renderDashboard()}
+$('clientTotals').addEventListener('click',e=>{const n=e.target.closest('[data-client-history]')?.dataset.clientHistory;if(!n)return;const rows=invoices.filter(x=>x.client===n);alert('Historiku i '+n+'\n'+rows.map(x=>(x.date||'')+' — '+money(x.total??sum(x.lines))+' — '+(x.status==='paid'?'Paguar':'Papaguar')).join('\n'))});
+function pdfSafe(s){return String(s??'').replace(/[–—]/g,'-').replace(/×/g,'x').replace(/[“”]/g,'"').replace(/[’]/g,"'").replace(/[^\x00-\xFF]/g,'?')}
+function pdfHex(s){return '<'+Array.from(pdfSafe(s)).map(c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join('')+'>'}
+function makeInvoicePdf(x){
+ const items=(x.lines||[]).map(l=>({name:String(l.name||'').trim(),qty:String(l.qty??'' )+(l.unit?' '+l.unit:''),price:money(l.price),amount:money(Number(l.price||0)*Number(l.qty||0))}));
+ const commands=[];
+ const txt=(value,xp,yp,size=10,bold=false)=>{commands.push(`BT\n/${bold?'F2':'F1'} ${size} Tf\n1 0 0 1 ${xp} ${yp} Tm\n${pdfHex(value)} Tj\nET`)};
+ const rule=(y)=>commands.push(`0.65 w\n48 ${y} m 547 ${y} l S`);
+ const vline=(x,y1,y2)=>commands.push(`0.55 w\n${x} ${y1} m ${x} ${y2} l S`);
+ const rect=(x0,y0,w,h)=>commands.push(`0.8 w\n${x0} ${y0} ${w} ${h} re S`);
+ let y=0;
+ const beginPage=()=>{
+  commands.push('');
+  y=790;
+  txt('FATURE',266,y,18,true); y-=28;
+  txt('Emanuel Ruci',48,y,11,true); y-=16;
+  txt('Tel: 0694877625',48,y,10); y-=22;
+  txt('Klienti: '+String(x.client||''),48,y,10); y-=16;
+  txt('Data: '+String(x.date||''),48,y,10); y-=28;
+  txt('PERSHKRIMI',56,y,9,true);txt('CMIMI',310,y,9,true);txt('SASIA',390,y,9,true);txt('SHUMA',480,y,9,true);
+  const headerY=y; y-=9; rule(y);
+  [48,300,380,470,547].forEach(xx=>vline(xx,headerY+10,y));
+  y-=22;
+ };
+ const pages=[];let pageStart=0;
+ beginPage();
+ for(const item of items){
+  const name=item.name.length>43?item.name.slice(0,40)+'...':item.name;
+  if(y<75){pages.push(commands.splice(pageStart));pageStart=commands.length;beginPage();}
+  const rowTop=y+10;
+  txt(name,56,y,9);txt(item.price,310,y,9);txt(item.qty,390,y,9);txt(item.amount,480,y,9);
+  y-=24;rule(y);[48,300,380,470,547].forEach(xx=>vline(xx,rowTop,y));y-=12;
+ }
+ if(y<95){pages.push(commands.splice(pageStart));pageStart=commands.length;beginPage();}
+ y-=4;rect(380,y-8,167,28);txt('TOTALI:',390,y+2,11,true);txt(money(x.total??sum(x.lines)),480,y+2,11,true);
+ pages.push(commands.slice(pageStart));
+ const objs=[];const pageIds=[];const fontId=3,fontBoldId=4;
+ objs[1]='<< /Type /Catalog /Pages 2 0 R >>';
+ objs[fontId]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+ objs[fontBoldId]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+ const kids=[];let next=5;
+ pages.forEach(page=>{const pageId=next++,contentId=next++;kids.push(`${pageId} 0 R`);const stream=page.join('\n')+'\n';objs[contentId]=`<< /Length ${stream.length} >>\nstream\n${stream}endstream`;objs[pageId]=`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 ${fontId} 0 R /F2 ${fontBoldId} 0 R >> >> /Contents ${contentId} 0 R >>`;pageIds.push(pageId)});
+ objs[2]=`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${kids.length} >>`;
+ let pdf='%PDF-1.4\n%PDFGEN\n',offsets=[0];for(let i=1;i<objs.length;i++){if(objs[i]===undefined)continue;offsets[i]=pdf.length;pdf+=`${i} 0 obj\n${objs[i]}\nendobj\n`}
+ const xref=pdf.length;pdf+=`xref\n0 ${objs.length}\n0000000000 65535 f \n`;for(let i=1;i<objs.length;i++)pdf+=(offsets[i]||0).toString().padStart(10,'0')+' 00000 n \n';pdf+=`trailer\n<< /Size ${objs.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+ return new Blob([pdf],{type:'application/pdf'});
+}
+async function sendInvoicePdf(x){
+ const blob=makeInvoicePdf(x),file=new File([blob],`Fature_${String(x.client||'Klient').replace(/[^a-z0-9_-]/gi,'_')}.pdf`,{type:'application/pdf'});
+ try{
+  if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){await navigator.share({files:[file],title:'Faturë materialesh',text:'Faturë nga Emanuel Ruçi'});return}
+ }catch(err){if(err&&err.name==='AbortError')return;}
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+ alert('Shfletuesi nuk lejon dërgimin direkt të PDF-së. PDF-ja u shkarkua; bashkëngjite si dokument në WhatsApp.');
+}
+$('shareCurrentPdf').addEventListener('click',()=>{
+ const client=$('client').value.trim();if(!client||!draftLines.length){alert('Plotëso klientin dhe shto materiale para dërgimit.');return}
+ sendInvoicePdf({client,date:$('date').value,status:$('status').value,lines:draftLines,total:sum(draftLines)});
+});
+
+
+function printOne(x){
+ const rows=(x.lines||[]).map(l=>`<tr><td>${esc(l.name)}</td><td>${money(l.price)}</td><td>${esc(l.qty)} ${esc(l.unit||'')}</td><td>${money(l.price*l.qty)}</td></tr>`).join('');
+ const w=window.open('','_blank');if(!w){alert('Lejo hapjen e dritares për printim në Chrome.');return}
+ w.document.write(`<!doctype html><html lang="sq"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Faturë - ${esc(x.client)}</title><style>@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;padding:0;color:#17212b;font-size:12px}h1{color:#14532d;text-align:center;font-size:21px;margin:0 0 18px}.brand{font-size:14px;line-height:1.6}table{width:100%;border-collapse:collapse;margin-top:22px;table-layout:fixed}th,td{padding:8px 6px;border:1px solid #cbd5e1;text-align:left;overflow-wrap:anywhere}th{background:#edf4ef}th:nth-child(1){width:46%}th:nth-child(2){width:16%}th:nth-child(3),th:nth-child(4){width:19%}.total{text-align:right;font-size:19px;font-weight:bold;margin-top:18px;color:#14532d}.meta{line-height:1.8;margin-top:18px}.status{margin-top:8px;color:#475569}@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style></head><body><h1>FATURË MATERIALESH</h1><div class="brand"><b>Emanuel Ruçi</b><br>Tel: 0694877625</div><hr><div class="meta">Klienti: <b>${esc(x.client)}</b><br>Data: ${esc(x.date||'')}<br>Statusi: ${x.status==='paid'?'E paguar':'E papaguar'}</div><table><thead><tr><th>Përshkrimi</th><th>Çmimi</th><th>Sasia</th><th>Totali</th></tr></thead><tbody>${rows}</tbody></table><div class="total">Totali i faturës: ${money(x.total??sum(x.lines))}</div><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`);
+ w.document.close();
+}
+$('shareCurrentPdf').addEventListener('click',()=>{
+ const client=$('client').value.trim();if(!client||!draftLines.length){alert('Plotëso klientin dhe shto materiale para dërgimit.');return}
+ sendInvoicePdf({client,date:$('date').value,status:$('status').value,lines:draftLines,total:sum(draftLines)});
+});
+$('printInvoice').addEventListener('click',()=>{
+ const client=$('client').value.trim();if(!client||!draftLines.length){alert('Plotëso klientin dhe shto materiale para printimit.');return}
+ printOne({client,date:$('date').value,status:$('status').value,lines:draftLines,total:sum(draftLines)});
+});
+$('backup').addEventListener('click',()=>{
+ const blob=new Blob([JSON.stringify({invoices,catalog},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Faturat_Materialeve_Emanuel_kopje.json';a.click();URL.revokeObjectURL(url);
+});
+$('restore').addEventListener('click',()=>$('backupFile').click());
+$('backupFile').addEventListener('change',async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{const d=JSON.parse(await f.text());const restored=Array.isArray(d)?d:d.invoices;if(!Array.isArray(restored))throw Error();if(confirm('Kjo kopje do të zëvendësojë faturat dhe katalogun aktual. Të vazhdoj?')){invoices=restored;catalog=Array.isArray(d.catalog)?d.catalog:catalog;localStorage.setItem(CATALOG_KEY,JSON.stringify(catalog));persist();renderCatalog();clearForm();alert('Kopja u ngarkua.')}}catch(err){alert('Skedari nuk është kopje e vlefshme.')}e.target.value='';
+});
+load();
+</script>
+</body></html>
